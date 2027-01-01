@@ -3,305 +3,571 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hurraira Giftshop - Online Store</title>
+  <title>Hurraira Giftshop — Online Gifts</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #f5f5f5; color: #222; }
+    :root {
+      --brand: #f85606;
+      --brand-dark: #d94800;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #e5e7eb;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 72px; }
+
+    /* Top Header */
     header {
-      background: #f85606; color: #fff; padding: 14px 5%;
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 100;
+      position: sticky; top: 0; z-index: 50;
+      background: var(--brand); color: #fff;
+      padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
     }
-    .logo { font-size: 22px; font-weight: 700; }
-    .header-actions { display: flex; gap: 10px; align-items: center; }
-    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
-    .btn-light { background: #fff; color: #f85606; }
-    .btn-dark { background: #222; color: #fff; }
-    .btn-primary { background: #f85606; color: #fff; }
-    .btn-wa { background: #25D366; color: #fff; width: 100%; padding: 12px; font-size: 15px; }
-    .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 12px; }
-    .toolbar {
-      background: #fff; padding: 12px 5%; display: flex; gap: 10px; flex-wrap: wrap;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: .2px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .search-wrap { flex: 1; min-width: 200px; display: flex; gap: 6px; }
+    .search-wrap input, .search-wrap select {
+      border: none; border-radius: 6px; padding: 9px 11px; font-size: .92rem; color: var(--text); background: #fff;
     }
-    .toolbar input, .toolbar select { padding: 9px 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; }
-    .toolbar input { flex: 1; min-width: 200px; }
-    .container { padding: 20px 5%; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .search-wrap input { flex: 1; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: none; border-radius: 6px; padding: 9px 13px; font-weight: 600; font-size: .88rem; cursor: pointer;
+    }
+    .btn-dark { background: #1f2937; color: #fff; }
+    .btn-light { background: #fff; color: var(--brand); }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-brand:hover { background: var(--brand-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    /* Banner */
+    .hero {
+      max-width: 1200px; margin: 12px auto 0; padding: 0 12px;
+    }
+    .hero-box {
+      background: linear-gradient(120deg, #f85606, #ff8533);
+      color: #fff; border-radius: 12px; padding: 18px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .hero-box h1 { font-size: 1.25rem; }
+    .hero-box p { font-size: .9rem; opacity: .95; margin-top: 3px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45);
+      color: #fff; padding: 6px 12px; border-radius: 999px; font-size: .82rem; cursor: pointer;
+    }
+    .chip.active { background: #fff; color: var(--brand); font-weight: 700; }
+
+    /* Grid */
+    .container { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
     .card {
-      background: #fff; border-radius: 8px; overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+      background: var(--card); border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); display: flex; flex-direction: column;
     }
-    .card img { width: 100%; height: 195px; object-fit: cover; background: #eee; }
-    .thumbs { display: flex; gap: 6px; padding: 8px 12px 0; flex-wrap: wrap; }
-    .thumbs img { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; cursor: pointer; border: 2px solid transparent; }
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .title { font-size: 16px; font-weight: 700; }
-    .meta { display: flex; justify-content: space-between; font-size: 13px; color: #555; }
-    .price { color: #f85606; font-size: 18px; font-weight: 700; }
-    select.design-select { padding: 7px; border: 1px solid #ccc; border-radius: 6px; }
-    .admin-panel {
-      display: none; background: #fff; border-radius: 10px; padding: 20px;
-      margin-bottom: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-left: 5px solid #f85606;
+    .img-frame {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #fafafa; display: flex; align-items: center; justify-content: center;
+      cursor: zoom-in; border-bottom: 1px solid var(--border);
     }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
-    .admin-panel label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .admin-panel input, .admin-panel select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; }
-    .dropzone {
-      grid-column: 1 / -1; border: 2px dashed #f85606; border-radius: 8px;
-      padding: 18px; text-align: center; background: #fff7f3; cursor: pointer;
+    .img-frame img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .preview-row { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
-    .preview-row img { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; }
-    .admin-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
-    .admin-table th, .admin-table td { border-bottom: 1px solid #eee; padding: 10px 8px; text-align: left; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; justify-content: flex-end; }
-    .drawer {
-      background: #fff; width: 100%; max-width: 410px; height: 100%;
-      padding: 20px; display: flex; flex-direction: column; overflow-y: auto; gap: 12px;
+    .view-badge {
+      position: absolute; right: 8px; bottom: 8px;
+      background: rgba(0,0,0,.65); color: #fff; font-size: .72rem;
+      padding: 3px 7px; border-radius: 999px; pointer-events: none;
     }
-    .cart-item { border-bottom: 1px solid #eee; padding-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; }
-    .drawer input, .drawer textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; }
+    .thumbs { display: flex; gap: 5px; padding: 7px 9px 0; overflow-x: auto; }
+    .thumbs img {
+      width: 36px; height: 36px; object-fit: contain; border-radius: 5px;
+      border: 1px solid var(--border); background: #fff; cursor: pointer; flex-shrink: 0;
+    }
+    .thumbs img.active { border-color: var(--brand); border-width: 2px; }
+    .card-body { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .title { font-size: .92rem; font-weight: 700; line-height: 1.25; }
+    .meta { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+    .price { color: var(--brand); font-weight: 800; font-size: 1.02rem; }
+    .card select { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: .84rem; background: #fff; }
+    .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: auto; }
+    .empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 36px 18px; text-align: center; color: var(--muted); }
+
+    /* Admin Panel */
+    .panel {
+      display: none; max-width: 1200px; margin: 14px auto; padding: 16px;
+      background: #fff; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .panel.open { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+    .form-grid input, .form-grid select { padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: .9rem; }
+    .drop-zone {
+      border: 2px dashed var(--brand); border-radius: 10px; padding: 14px;
+      text-align: center; background: #fff7ed; cursor: pointer; margin: 10px 0;
+    }
+    .preview-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .preview-row img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    th { background: #f9fafb; }
+
+    /* Cart Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; }
+    .drawer-backdrop.open { display: flex; justify-content: flex-end; }
+    .drawer { width: min(400px, 100vw); background: #fff; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .cart-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; justify-content: space-between; gap: 8px; }
+
+    /* Full-View Lightbox Modal */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,.92); flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top { position: fixed; top: 14px; right: 16px; display: flex; gap: 10px; }
+    .lb-main { max-width: 94vw; max-height: 76vh; object-fit: contain; border-radius: 10px; background: #fff; }
+    .lb-thumbs { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+    .lb-thumbs img { width: 54px; height: 54px; object-fit: contain; border-radius: 6px; border: 2px solid transparent; background: #fff; cursor: pointer; }
+    .lb-thumbs img.active { border-color: var(--brand); }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: #fff; border-top: 1px solid var(--border); grid-template-columns: repeat(3, 1fr);
+    }
+    .bottom-nav button { padding: 10px 6px; background: none; border: none; font-weight: 700; font-size: .82rem; color: var(--text); }
+    @media (max-width: 768px) {
+      .header-actions .btn-dark { display: none; }
+      .bottom-nav { display: grid; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">🎁 Hurraira Giftshop</div>
+    <div class="logo" onclick="resetHome()">🎁 Hurraira Giftshop</div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Gift ya design search karein..." oninput="renderProducts()" />
+      <select id="categorySelect" onchange="renderProducts()">
+        <option value="All">All Categories</option>
+        <option value="Birthday">Birthday</option>
+        <option value="Anniversary">Anniversary</option>
+        <option value="Custom">Custom</option>
+        <option value=" hampers">Hampers</option>
+      </select>
+    </div>
     <div class="header-actions">
       <button class="btn btn-dark" onclick="toggleAdmin()">Admin Panel</button>
-      <button class="btn btn-light" onclick="toggleCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+      <button class="btn btn-light" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
     </div>
   </header>
 
-  <div class="toolbar">
-    <input type="text" id="searchInput" placeholder="Gift ya design search karein..." oninput="renderStore()" />
-    <select id="categoryFilter" onchange="renderStore()">
-      <option value="All">All Categories</option>
-      <option value="Birthday">Birthday</option>
-      <option value="Anniversary">Anniversary</option>
-      <option value="Watches">Watches</option>
-      <option value="Customized">Customized</option>
-    </select>
-  </div>
-
-  <div class="container">
-    <section class="admin-panel" id="adminPanel">
-      <h2>Admin Product Manager (Online Cloud)</h2>
-      <div class="admin-grid">
-        <div><label>Gift Name</label><input type="text" id="pName" placeholder="e.g. Velvet Rose Box" /></div>
-        <div>
-          <label>Category</label>
-          <select id="pCategory"><option>Birthday</option><option>Anniversary</option><option>Watches</option><option>Customized</option></select>
-        </div>
-        <div><label>Price (PKR)</label><input type="number" id="pPrice" placeholder="2500" /></div>
-        <div><label>Quantity (Stock)</label><input type="number" id="pStock" placeholder="10" min="0" /></div>
-        <div style="grid-column: 1 / -1;"><label>Designs (comma se alag karein)</label><input type="text" id="pDesigns" placeholder="Red, Black, Gold" /></div>
-        <div class="dropzone" onclick="document.getElementById('pImages').click()">
-          <strong>📷 Gallery se Photos Upload Karein</strong>
-          <input type="file" id="pImages" accept="image/*" multiple hidden onchange="previewFiles(this.files)" />
-        </div>
-        <div class="preview-row" id="previewRow"></div>
-        <div style="grid-column: 1 / -1;">
-          <button class="btn btn-primary" id="saveBtn" onclick="saveProduct()">+ Product Publish Karein</button>
-        </div>
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <h1>Special Gifts, Fast Delivery</h1>
+        <p>Photo par click karke full view dekhein, design chunein, aur direct WhatsApp order karein.</p>
       </div>
-      <table class="admin-table">
-        <thead><tr><th>Item</th><th>Designs</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
-        <tbody id="adminTableBody"></tbody>
-      </table>
-    </section>
-
-    <div class="grid" id="storeGrid"><p>Products load ho rahe hain...</p></div>
-  </div>
-
-  <div class="modal" id="cartModal">
-    <div class="drawer">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px;">
-        <h3>Aapka Order</h3>
-        <button class="btn btn-light" onclick="toggleCart()">✕</button>
+      <div class="chips" id="quickChips">
+        <button class="chip active" data-cat="All" onclick="pickChip('All')">All</button>
+        <button class="chip" data-cat="Birthday" onclick="pickChip('Birthday')">Birthday</button>
+        <button class="chip" data-cat="Anniversary" onclick="pickChip('Anniversary')">Anniversary</button>
+        <button class="chip" data-cat="Custom" onclick="pickChip('Custom')">Custom</button>
       </div>
-      <div id="cartItems"></div>
-      <div style="font-size:18px; font-weight:700;">Total: Rs. <span id="cartTotal">0</span></div>
-      <input type="text" id="custName" placeholder="Aapka Naam" />
-      <input type="text" id="custPhone" placeholder="Phone Number" />
-      <textarea id="custAddress" rows="2" placeholder="Mukammal Address"></textarea>
-      <button class="btn btn-wa" onclick="placeOrder()">WhatsApp Par Order Bhejein</button>
     </div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section class="panel" id="adminPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h2>Admin Panel — Product Management</h2>
+      <button class="btn btn-outline" onclick="toggleAdmin()">Close</button>
+    </div>
+
+    <div class="form-grid">
+      <input id="pName" type="text" placeholder="Gift Name (e.g. Rose Jewelry Gift Box)" />
+      <select id="pCategory">
+        <option value="Anniversary">Anniversary</option>
+        <option value="Birthday">Birthday</option>
+        <option value="Custom">Custom</option>
+        <option value="Hampers">Hampers</option>
+      </select>
+      <input id="pPrice" type="number" placeholder="Price (PKR)" />
+      <input id="pStock" type="number" placeholder="Quantity (Stock)" />
+      <input id="pDesigns" type="text" placeholder="Designs (comma se alag karein)" value="Classic red" />
+    </div>
+
+    <label class="drop-zone" for="pFiles">
+      <strong>Gallery se Photos Select Karein</strong> (Multiple photos allow hain — full view mein show hongi)
+      <input id="pFiles" type="file" accept="image/*" multiple hidden onchange="previewFiles()" />
+    </label>
+    <div class="preview-row" id="previewRow"></div>
+
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-brand" id="publishBtn" onclick="publishProduct()">+ Product Publish Karein</button>
+      <span id="adminStatus" style="font-size:.88rem; color:var(--muted);"></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Designs</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+      </thead>
+      <tbody id="adminTableBody"></tbody>
+    </table>
+  </section>
+
+  <!-- Storefront -->
+  <main class="container">
+    <div class="grid" id="productGrid"></div>
+    <div class="empty" id="emptyState" style="display:none;">Abhi koi gift add nahi hua ya search se match nahi kiya.</div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" onclick="if(event.target===this)closeCart()">
+    <aside class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Your Cart</h3>
+        <button class="btn btn-outline" onclick="closeCart()">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:8px;">
+          <span>Total</span>
+          <span>Rs. <span id="cartTotal">0</span></span>
+        </div>
+        <input id="custName" type="text" placeholder="Aapka naam" style="width:100%; padding:8px; margin-bottom:6px; border:1px solid var(--border); border-radius:6px;" />
+        <input id="custCity" type="text" placeholder="City / Address" style="width:100%; padding:8px; margin-bottom:8px; border:1px solid var(--border); border-radius:6px;" />
+        <button class="btn btn-brand" style="width:100%;" onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+      </div>
+    </aside>
   </div>
+
+  <!-- Full-View Lightbox Modal -->
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <div class="lb-top">
+      <button class="btn btn-light" onclick="prevLb()">‹ Prev</button>
+      <button class="btn btn-light" onclick="nextLb()">Next ›</button>
+      <button class="btn btn-brand" onclick="closeLightbox()">Close ✕</button>
+    </div>
+    <img class="lb-main" id="lbImg" alt="Full gift image" />
+    <div class="lb-thumbs" id="lbThumbs"></div>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="bottom-nav">
+    <button onclick="resetHome()">🏠 Store</button>
+    <button onclick="openCart()">🛒 Cart (<span id="cartCountMob">0</span>)</button>
+    <button onclick="toggleAdmin()">⚙️ Admin</button>
+  </nav>
 
   <script>
-    // ====== APNI DETAILS YAHAN PASTE KAREIN ======
-    const SUPABASE_URL = "https://lcchjnfepszdpjgurmok.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_wZGB_1qhECwZkxrtO5hijg_s5wX72j5";
-    const WHATSAPP_NUMBER = "923133394433"; // Apna WhatsApp number (92 ke sath, bina +)
-    const ADMIN_PIN = "1234";
-    // ==============================================
+    const CONFIG = {
+      SUPABASE_URL: "https://jeqbiasrxwgjgpcoxixz.supabase.co",
+      SUPABASE_ANON_KEY: "REPLACE_WITH_YOUR_ANON_KEY",
+      BUCKET: "gift-images",
+      ADMIN_PIN: "1234",
+      WHATSAPP_NUMBER: "923000000000"
+    };
 
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = (CONFIG.SUPABASE_ANON_KEY !== "REPLACE_WITH_YOUR_ANON_KEY" && window.supabase)
+      ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY)
+      : null;
+
     let products = [];
-    let selectedFiles = [];
-    let cart = [];
+    let cart = JSON.parse(localStorage.getItem("hg_cart") || "[]");
     let adminUnlocked = false;
+    let lbImages = [];
+    let lbIndex = 0;
 
-    async function loadProducts() {
-      const { data, error } = await db.from("products").select("*").order("created_at", { ascending: false });
-      if (error) {
-        document.getElementById("storeGrid").innerHTML = `<p>Error: ${error.message}</p>`;
-        return;
-      }
-      products = data || [];
-      renderStore();
-      if (adminUnlocked) renderAdminTable();
+    function resetHome() {
+      document.getElementById("adminPanel").classList.remove("open");
+      document.getElementById("searchInput").value = "";
+      pickChip("All");
+    }
+
+    function pickChip(cat) {
+      document.getElementById("categorySelect").value = cat;
+      document.querySelectorAll("#quickChips .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.cat === cat);
+      });
+      renderProducts();
     }
 
     function toggleAdmin() {
       const panel = document.getElementById("adminPanel");
-      if (panel.style.display === "block") { panel.style.display = "none"; return; }
       if (!adminUnlocked) {
-        const pin = prompt("Admin PIN enter karein:");
-        if (pin !== ADMIN_PIN) return alert("Galat PIN!");
+        const pin = prompt("Admin PIN daalein:");
+        if (pin !== CONFIG.ADMIN_PIN) return alert("Galat PIN.");
         adminUnlocked = true;
       }
-      panel.style.display = "block";
+      panel.classList.toggle("open");
+      renderAdminTable();
+      if (panel.classList.contains("open")) panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function previewFiles() {
+      const row = document.getElementById("previewRow");
+      row.innerHTML = "";
+      const files = [...document.getElementById("pFiles").files];
+      files.forEach(f => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(f);
+        row.appendChild(img);
+      });
+    }
+
+    async function loadProducts() {
+      if (sb) {
+        const { data, error } = await sb.from("products").select("*").order("id", { ascending: false });
+        if (!error && Array.isArray(data)) {
+          products = data.map(normalizeProduct);
+          renderProducts();
+          renderAdminTable();
+          return;
+        }
+      }
+      products = JSON.parse(localStorage.getItem("hg_products") || "[]").map(normalizeProduct);
+      renderProducts();
       renderAdminTable();
     }
 
-    function previewFiles(files) {
-      selectedFiles = Array.from(files);
-      const row = document.getElementById("previewRow");
-      row.innerHTML = selectedFiles.map(f => `<img src="${URL.createObjectURL(f)}">`).join("");
+    function normalizeProduct(p) {
+      let imgs = [];
+      if (Array.isArray(p.images)) imgs = p.images;
+      else if (typeof p.images === "string") {
+        try { imgs = JSON.parse(p.images); } catch { imgs = p.images ? [p.images] : []; }
+      }
+      if (!imgs.length && p.image_url) imgs = [p.image_url];
+      const designs = Array.isArray(p.designs)
+        ? p.designs
+        : String(p.designs || "Classic red").split(",").map(s => s.trim()).filter(Boolean);
+      return { ...p, images: imgs, designs: designs.length ? designs : ["Standard"] };
     }
 
-    async function saveProduct() {
+    async function publishProduct() {
       const name = document.getElementById("pName").value.trim();
       const category = document.getElementById("pCategory").value;
-      const price = Number(document.getElementById("pPrice").value);
-      const stock = Math.max(0, Number(document.getElementById("pStock").value));
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const stock = Number(document.getElementById("pStock").value || 0);
       const designs = document.getElementById("pDesigns").value.split(",").map(s => s.trim()).filter(Boolean);
-      if (!name || !price) return alert("Name aur Price zaroori hai!");
+      const files = [...document.getElementById("pFiles").files];
 
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true; btn.innerText = "Uploading...";
+      if (!name || price <= 0) return alert("Gift Name aur valid Price daalein.");
 
-      const imageUrls = [];
-      for (const file of selectedFiles) {
-        const fileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-        const { error: upErr } = await db.storage.from("gift-images").upload(fileName, file);
-        if (upErr) { alert("Photo upload error: " + upErr.message); btn.disabled = false; btn.innerText = "+ Product Publish Karein"; return; }
-        const { data: pub } = db.storage.from("gift-images").getPublicUrl(fileName);
-        imageUrls.push(pub.publicUrl);
+      const status = document.getElementById("adminStatus");
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      status.textContent = "Uploading...";
+
+      try {
+        const uploadedUrls = [];
+        for (const file of files) {
+          if (sb) {
+            const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${file.name.replace(/\s+/g, "_")}`;
+            const { error: upErr } = await sb.storage.from(CONFIG.BUCKET).upload(path, file, { upsert: false });
+            if (upErr) throw new Error("Photo upload error: " + upErr.message);
+            const { data: pub } = sb.storage.from(CONFIG.BUCKET).getPublicUrl(path);
+            uploadedUrls.push(pub.publicUrl);
+          } else {
+            uploadedUrls.push(URL.createObjectURL(file));
+          }
+        }
+
+        const payload = {
+          name,
+          category,
+          price,
+          stock,
+          designs: designs.length ? designs : ["Standard"],
+          image_url: uploadedUrls[0] || "",
+          images: uploadedUrls
+        };
+
+        if (sb) {
+          const { error } = await sb.from("products").insert([payload]);
+          if (error) throw new Error("Database error: " + error.message);
+        } else {
+          payload.id = Date.now();
+          const local = JSON.parse(localStorage.getItem("hg_products") || "[]");
+          local.unshift(payload);
+          localStorage.setItem("hg_products", JSON.stringify(local));
+        }
+
+        document.getElementById("pName").value = "";
+        document.getElementById("pPrice").value = "";
+        document.getElementById("pStock").value = "";
+        document.getElementById("pFiles").value = "";
+        document.getElementById("previewRow").innerHTML = "";
+        status.textContent = "Published!";
+        await loadProducts();
+      } catch (err) {
+        alert(err.message);
+        status.textContent = "Error";
+      } finally {
+        btn.disabled = false;
       }
-
-      const { error } = await db.from("products").insert([{
-        name, category, price, stock,
-        designs: designs.length ? designs : ["Standard Design"],
-        images: imageUrls.length ? imageUrls : ["https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=500"]
-      }]);
-
-      btn.disabled = false; btn.innerText = "+ Product Publish Karein";
-      if (error) return alert("Save error: " + error.message);
-
-      document.getElementById("pName").value = "";
-      document.getElementById("pPrice").value = "";
-      document.getElementById("pStock").value = "";
-      document.getElementById("pDesigns").value = "";
-      document.getElementById("pImages").value = "";
-      document.getElementById("previewRow").innerHTML = "";
-      selectedFiles = [];
-      await loadProducts();
-      alert("Product online publish ho gaya!");
-    }
-
-    async function updateStock(id, val) {
-      await db.from("products").update({ stock: Math.max(0, Number(val)) }).eq("id", id);
-      loadProducts();
     }
 
     async function deleteProduct(id) {
-      if (!confirm("Delete karna hai?")) return;
-      await db.from("products").delete().eq("id", id);
-      loadProducts();
+      if (!confirm("Yeh gift delete karna hai?")) return;
+      if (sb) {
+        const { error } = await sb.from("products").delete().eq("id", id);
+        if (error) return alert(error.message);
+      } else {
+        const local = JSON.parse(localStorage.getItem("hg_products") || "[]").filter(p => p.id !== id);
+        localStorage.setItem("hg_products", JSON.stringify(local));
+      }
+      await loadProducts();
     }
 
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categorySelect").value;
+      const list = products.filter(p => {
+        const catOk = cat === "All" || (p.category || "").toLowerCase() === cat.toLowerCase();
+        const qOk = !q || p.name.toLowerCase().includes(q) || p.designs.join(" ").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      empty.style.display = list.length ? "none" : "block";
+
+      grid.innerHTML = list.map((p, idx) => {
+        const imgs = p.images.length ? p.images : ["https://via.placeholder.com/400x300?text=No+Photo"];
+        return `
+          <article class="card" data-idx="${idx}">
+            <div class="img-frame" onclick="openLightbox(${idx}, getCardImgIdx(${idx}))">
+              <img id="mainImg-${idx}" src="${imgs[0]}" alt="${escapeHtml(p.name)}" />
+              <span class="view-badge">🔍 Full View</span>
+            </div>
+            ${imgs.length > 1 ? `
+              <div class="thumbs">
+                ${imgs.map((u, ti) => `<img src="${u}" class="${ti===0?'active':''}" onclick="switchCardImg(${idx}, ${ti}, this)" alt="thumb" />`).join("")}
+              </div>
+            ` : ""}
+            <div class="card-body">
+              <div class="title">${escapeHtml(p.name)}</div>
+              <div class="meta"><span>${escapeHtml(p.category || "Gift")}</span><span>Stock: ${p.stock ?? 0}</span></div>
+              <div class="price">Rs. ${Number(p.price).toLocaleString()}</div>
+              <select id="design-${idx}">
+                ${p.designs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")}
+              </select>
+              <div class="card-actions">
+                <button class="btn btn-brand" onclick="addToCart(${idx})" ${(p.stock ?? 0) <= 0 ? "disabled" : ""}>Add to Cart</button>
+                <button class="btn btn-outline" onclick="openLightbox(${idx}, getCardImgIdx(${idx}))">View</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    const cardActiveIdx = {};
+    function getCardImgIdx(idx) { return cardActiveIdx[idx] || 0; }
+    function switchCardImg(idx, ti, el) {
+      cardActiveIdx[idx] = ti;
+      const p = products[idx];
+      document.getElementById(`mainImg-${idx}`).src = p.images[ti];
+      el.parentElement.querySelectorAll("img").forEach((img, i) => img.classList.toggle("active", i === ti));
+    }
+
+    function openLightbox(prodIdx, imgIdx = 0) {
+      const p = products[prodIdx];
+      if (!p) return;
+      lbImages = p.images.length ? p.images : ["https://via.placeholder.com/600x450?text=No+Photo"];
+      lbIndex = Math.min(imgIdx, lbImages.length - 1);
+      renderLightbox();
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function renderLightbox() {
+      document.getElementById("lbImg").src = lbImages[lbIndex];
+      document.getElementById("lbThumbs").innerHTML = lbImages.map((u, i) =>
+        `<img src="${u}" class="${i===lbIndex?'active':''}" onclick="lbIndex=${i};renderLightbox()" />`
+      ).join("");
+    }
+    function prevLb() { lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length; renderLightbox(); }
+    function nextLb() { lbIndex = (lbIndex + 1) % lbImages.length; renderLightbox(); }
+    function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+
     function renderAdminTable() {
-      document.getElementById("adminTableBody").innerHTML = products.map(p => `
+      const body = document.getElementById("adminTableBody");
+      body.innerHTML = products.map(p => `
         <tr>
-          <td><strong>${p.name}</strong><br><small>${p.category}</small></td>
-          <td>${(p.designs || []).join(", ")}</td>
-          <td>Rs. ${p.price}</td>
-          <td><input type="number" min="0" value="${p.stock}" style="width:70px" onchange="updateStock(${p.id}, this.value)"></td>
-          <td><button class="btn btn-danger" onclick="deleteProduct(${p.id})">Delete</button></td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.designs.join(", "))}</td>
+          <td>Rs. ${Number(p.price).toLocaleString()}</td>
+          <td>${p.stock ?? 0}</td>
+          <td><button class="btn btn-outline" onclick="deleteProduct('${p.id}')">Delete</button></td>
         </tr>
       `).join("");
     }
 
-    function switchMainImg(productId, idx) {
-      const p = products.find(i => i.id === productId);
-      if (p) document.getElementById(`main-img-${productId}`).src = p.images[idx];
+    function addToCart(idx) {
+      const p = products[idx];
+      const design = document.getElementById(`design-${idx}`).value;
+      const existing = cart.find(i => i.id === p.id && i.design === design);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: Number(p.price), design, qty: 1 });
+      saveCart();
+      openCart();
     }
 
-    function renderStore() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
-      const list = products.filter(p =>
-        (cat === "All" || p.category === cat) &&
-        (p.name.toLowerCase().includes(q) || (p.designs || []).join(" ").toLowerCase().includes(q))
-      );
-      document.getElementById("storeGrid").innerHTML = list.length ? list.map(p => `
-        <div class="card">
-          <img id="main-img-${p.id}" src="${(p.images && p.images[0]) || ''}" alt="${p.name}">
-          ${p.images && p.images.length > 1 ? `<div class="thumbs">${p.images.map((s, idx) => `<img src="${s}" onclick="switchMainImg(${p.id}, ${idx})">`).join("")}</div>` : ""}
-          <div class="card-body">
-            <div class="title">${p.name}</div>
-            <div class="meta"><span>${p.category}</span><span>${p.stock > 0 ? `Stock: ${p.stock}` : 'Out of Stock'}</span></div>
-            <div class="price">Rs. ${p.price}</div>
-            <select class="design-select" id="design-${p.id}">${(p.designs || ["Standard"]).map(d => `<option>${d}</option>`).join("")}</select>
-            <button class="btn btn-primary" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart(${p.id})">${p.stock > 0 ? 'Add to Cart' : 'Sold Out'}</button>
+    function saveCart() {
+      localStorage.setItem("hg_cart", JSON.stringify(cart));
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartCountMob").textContent = count;
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      let total = 0;
+      box.innerHTML = cart.map((item, i) => {
+        total += item.price * item.qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${escapeHtml(item.name)}</strong><br/>
+              <small>${escapeHtml(item.design)} × ${item.qty}</small>
+            </div>
+            <div style="text-align:right;">
+              <div>Rs. ${(item.price * item.qty).toLocaleString()}</div>
+              <button class="btn btn-outline" style="padding:2px 7px; margin-top:4px;" onclick="removeCart(${i})">Remove</button>
+            </div>
           </div>
-        </div>
-      `).join("") : "<p>Abhi koi gift add nahi hua.</p>";
+        `;
+      }).join("") || "<p style='color:var(--muted)'>Cart khali hai.</p>";
+      document.getElementById("cartTotal").textContent = total.toLocaleString();
     }
 
-    function addToCart(id) {
-      const p = products.find(i => i.id === id);
-      const design = document.getElementById(`design-${id}`).value;
-      const key = `${id}__${design}`;
-      const existing = cart.find(c => c.key === key);
-      if ((existing ? existing.qty : 0) + 1 > p.stock) return alert("Stock khatam!");
-      if (existing) existing.qty++;
-      else cart.push({ key, id, name: p.name, price: p.price, design, qty: 1 });
-      updateCartUI();
+    function removeCart(i) { cart.splice(i, 1); saveCart(); }
+    function openCart() { renderCart(); document.getElementById("cartBackdrop").classList.add("open"); }
+    function closeCart() { document.getElementById("cartBackdrop").classList.remove("open"); }
+
+    function orderOnWhatsApp() {
+      if (!cart.length) return alert("Cart khali hai.");
+      const name = document.getElementById("custName").value.trim() || "Customer";
+      const city = document.getElementById("custCity").value.trim() || "Not provided";
+      const lines = cart.map(i => `• ${i.name} (${i.design}) x${i.qty} = Rs. ${i.price * i.qty}`);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = `Assalam-o-Alaikum Hurraira Giftshop,\nName: ${name}\nAddress: ${city}\n\nOrder:\n${lines.join("\n")}\n\nTotal: Rs. ${total}`;
+      window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function updateCartUI() {
-      document.getElementById("cartCount").innerText = cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById("cartTotal").innerText = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(i => `
-        <div class="cart-item">
-          <div><strong>${i.name}</strong><br><small>${i.design}</small><br>Rs. ${i.price} x ${i.qty}</div>
-          <button class="btn btn-danger" onclick="cart=cart.filter(x=>x.key!=='${i.key}');updateCartUI();">X</button>
-        </div>
-      `).join("") : "<p>Cart khali hai.</p>";
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function toggleCart() {
-      const m = document.getElementById("cartModal");
-      m.style.display = m.style.display === "flex" ? "none" : "flex";
-    }
-
-    function placeOrder() {
-      if (!cart.length) return alert("Cart khali hai!");
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const address = document.getElementById("custAddress").value.trim();
-      if (!name || !phone || !address) return alert("Naam, Phone aur Address likhein!");
-      let msg = "Assalam-o-Alaikum! Naya Order:%0A%0A";
-      cart.forEach(i => msg += `• ${i.name} [${i.design}] x${i.qty} = Rs. ${i.price * i.qty}%0A`);
-      msg += `%0ATotal: Rs. ${cart.reduce((s, i) => s + i.price * i.qty, 0)}%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
-    }
-
+    saveCart();
     loadProducts();
   </script>
 </body>
