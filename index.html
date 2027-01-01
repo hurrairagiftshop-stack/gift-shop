@@ -14,19 +14,17 @@
       --text: #222222;
       --muted: #666666;
       --border: #e5e7eb;
-      --ok: #15803d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 72px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
 
-    /* Top Header */
     header {
       position: sticky; top: 0; z-index: 50;
       background: var(--brand); color: #fff;
       padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       box-shadow: 0 2px 8px rgba(0,0,0,.12);
     }
-    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: .2px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .logo { font-weight: 800; font-size: 1.15rem; cursor: pointer; }
     .search-wrap { flex: 1; min-width: 200px; display: flex; gap: 6px; }
     .search-wrap input, .search-wrap select {
       border: none; border-radius: 6px; padding: 9px 11px; font-size: .92rem; color: var(--text); background: #fff;
@@ -42,17 +40,12 @@
     .btn-brand:hover { background: var(--brand-dark); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
-    /* Banner */
-    .hero {
-      max-width: 1200px; margin: 12px auto 0; padding: 0 12px;
-    }
+    .hero { max-width: 1200px; margin: 12px auto 0; padding: 0 12px; }
     .hero-box {
       background: linear-gradient(120deg, #f85606, #ff8533);
       color: #fff; border-radius: 12px; padding: 18px 20px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .hero-box h1 { font-size: 1.25rem; }
-    .hero-box p { font-size: .9rem; opacity: .95; margin-top: 3px; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip {
       background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.45);
@@ -60,16 +53,9 @@
     }
     .chip.active { background: #fff; color: var(--brand); font-weight: 700; }
 
-    /* Grid */
     .container { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 540px) {
-      .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    @media (max-width: 540px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
     .card {
       background: var(--card); border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border); display: flex; flex-direction: column;
@@ -79,12 +65,10 @@
       background: #fafafa; display: flex; align-items: center; justify-content: center;
       cursor: zoom-in; border-bottom: 1px solid var(--border);
     }
-    .img-frame img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
+    .img-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .view-badge {
       position: absolute; right: 8px; bottom: 8px;
-      background: rgba(0,0,0,.65); color: #fff; font-size: .72rem;
+      background: rgba(0,0,0,.68); color: #fff; font-size: .72rem;
       padding: 3px 7px; border-radius: 999px; pointer-events: none;
     }
     .thumbs { display: flex; gap: 5px; padding: 7px 9px 0; overflow-x: auto; }
@@ -101,7 +85,6 @@
     .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: auto; }
     .empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 36px 18px; text-align: center; color: var(--muted); }
 
-    /* Admin Panel */
     .panel {
       display: none; max-width: 1200px; margin: 14px auto; padding: 16px;
       background: #fff; border-radius: 12px; border: 1px solid var(--border);
@@ -111,7 +94,7 @@
     .form-grid input, .form-grid select { padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: .9rem; }
     .drop-zone {
       border: 2px dashed var(--brand); border-radius: 10px; padding: 14px;
-      text-align: center; background: #fff7ed; cursor: pointer; margin: 10px 0;
+      text-align: center; background: #fff7ed; cursor: pointer; margin: 10px 0; display: block;
     }
     .preview-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
     .preview-row img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
@@ -119,14 +102,12 @@
     th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
     th { background: #f9fafb; }
 
-    /* Cart Drawer */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; }
     .drawer-backdrop.open { display: flex; justify-content: flex-end; }
     .drawer { width: min(400px, 100vw); background: #fff; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .cart-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; justify-content: space-between; gap: 8px; }
 
-    /* Full-View Lightbox Modal */
     .lightbox {
       display: none; position: fixed; inset: 0; z-index: 100;
       background: rgba(0,0,0,.92); flex-direction: column; align-items: center; justify-content: center; padding: 16px;
@@ -138,7 +119,6 @@
     .lb-thumbs img { width: 54px; height: 54px; object-fit: contain; border-radius: 6px; border: 2px solid transparent; background: #fff; cursor: pointer; }
     .lb-thumbs img.active { border-color: var(--brand); }
 
-    /* Mobile Bottom Nav */
     .bottom-nav {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: #fff; border-top: 1px solid var(--border); grid-template-columns: repeat(3, 1fr);
@@ -160,7 +140,7 @@
         <option value="Birthday">Birthday</option>
         <option value="Anniversary">Anniversary</option>
         <option value="Custom">Custom</option>
-        <option value=" hampers">Hampers</option>
+        <option value="Hampers">Hampers</option>
       </select>
     </div>
     <div class="header-actions">
@@ -184,7 +164,6 @@
     </div>
   </section>
 
-  <!-- Admin Panel -->
   <section class="panel" id="adminPanel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <h2>Admin Panel — Product Management</h2>
@@ -223,13 +202,11 @@
     </table>
   </section>
 
-  <!-- Storefront -->
   <main class="container">
     <div class="grid" id="productGrid"></div>
     <div class="empty" id="emptyState" style="display:none;">Abhi koi gift add nahi hua ya search se match nahi kiya.</div>
   </main>
 
-  <!-- Cart Drawer -->
   <div class="drawer-backdrop" id="cartBackdrop" onclick="if(event.target===this)closeCart()">
     <aside class="drawer">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -249,7 +226,6 @@
     </aside>
   </div>
 
-  <!-- Full-View Lightbox Modal -->
   <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
     <div class="lb-top">
       <button class="btn btn-light" onclick="prevLb()">‹ Prev</button>
@@ -260,7 +236,6 @@
     <div class="lb-thumbs" id="lbThumbs"></div>
   </div>
 
-  <!-- Mobile Bottom Bar -->
   <nav class="bottom-nav">
     <button onclick="resetHome()">🏠 Store</button>
     <button onclick="openCart()">🛒 Cart (<span id="cartCountMob">0</span>)</button>
@@ -269,14 +244,15 @@
 
   <script>
     const CONFIG = {
-      SUPABASE_URL: "https://jeqbiasrxwgjgpcoxixz.supabase.co",
-      SUPABASE_ANON_KEY: "REPLACE_WITH_YOUR_ANON_KEY",
+      SUPABASE_URL: "https://lcchjnfepszdpgurmok.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_wZGB_1qhECwZkxrtO5hijg_s5wX72j5",
       BUCKET: "gift-images",
       ADMIN_PIN: "1234",
-      WHATSAPP_NUMBER: "923000000000"
+      WHATSAPP_NUMBER: "923139222504"
     };
 
-    const sb = (CONFIG.SUPABASE_ANON_KEY !== "REPLACE_WITH_YOUR_ANON_KEY" && window.supabase)
+    const hasKey = CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== "PASTE_YOUR_KEY_HERE";
+    const sb = (hasKey && window.supabase)
       ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY)
       : null;
 
@@ -285,6 +261,7 @@
     let adminUnlocked = false;
     let lbImages = [];
     let lbIndex = 0;
+    const cardActiveIdx = {};
 
     function resetHome() {
       document.getElementById("adminPanel").classList.remove("open");
@@ -443,7 +420,7 @@
       grid.innerHTML = list.map((p, idx) => {
         const imgs = p.images.length ? p.images : ["https://via.placeholder.com/400x300?text=No+Photo"];
         return `
-          <article class="card" data-idx="${idx}">
+          <article class="card">
             <div class="img-frame" onclick="openLightbox(${idx}, getCardImgIdx(${idx}))">
               <img id="mainImg-${idx}" src="${imgs[0]}" alt="${escapeHtml(p.name)}" />
               <span class="view-badge">🔍 Full View</span>
@@ -470,12 +447,10 @@
       }).join("");
     }
 
-    const cardActiveIdx = {};
     function getCardImgIdx(idx) { return cardActiveIdx[idx] || 0; }
     function switchCardImg(idx, ti, el) {
       cardActiveIdx[idx] = ti;
-      const p = products[idx];
-      document.getElementById(`mainImg-${idx}`).src = p.images[ti];
+      document.getElementById(`mainImg-${idx}`).src = products[idx].images[ti];
       el.parentElement.querySelectorAll("img").forEach((img, i) => img.classList.toggle("active", i === ti));
     }
 
